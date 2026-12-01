@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessons,parseRoute,metricsFor} from '../src/lessons.js';
+import {readFileSync} from 'node:fs';
+import {parseRoute as route} from '../src/course.js';
+import {metricsFor} from '../src/components/system-model.js';
+const course=JSON.parse(readFileSync(new URL('../courses/scale-lab.json',import.meta.url)));
+const lessons=course.lessons;
+const parseRoute=hash=>route(course,hash);
 test('deep links recover from missing, unknown, and out-of-range values',()=>{assert.equal(parseRoute('#/unknown/10').lesson.id,'balancing');assert.equal(parseRoute('#/caching/nope').index,0);assert.equal(parseRoute('#/queues/-3').index,0);assert.equal(parseRoute('#/balancing/99').index,4);assert.equal(parseRoute('#/queues/2').index,1);});
 test('failure reduces capacity and recovery restores it',()=>{assert.equal(metricsFor('balancing',2,600).servers,3);assert.equal(metricsFor('balancing',3,600).servers,2);assert.ok(metricsFor('balancing',3,1500).utilization>1);assert.ok(metricsFor('balancing',4,1500).utilization<1);});
 test('warm cache reduces database reads by 90 percent',()=>{assert.equal(metricsFor('caching',0,600).items[2][1],'600 /s');assert.equal(metricsFor('caching',3,600).items[2][1],'60 /s');assert.equal(metricsFor('caching',4,600).items[2][1],'600 /s');});

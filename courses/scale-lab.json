@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 1,
+  "id": "scale-lab",
+  "title": "Scale Lab",
+  "tagline": "Systems, made visible",
+  "audience": "Beginners exploring system design",
+  "description": "Learn by changing one thing at a time.",
+  "lessons": [
+    {
+      "id": "balancing",
+      "name": "Load balancing",
+      "category": "SCALING",
+      "icon": "⑂",
+      "minutes": 6,
+      "summary": "One front door. Many servers. A fair share of the work.",
+      "goals": [
+        "Why more servers need a traffic director",
+        "How round robin shares the work",
+        "What happens when a server fails"
+      ],
+      "steps": [
+        {
+          "short": "The bottleneck",
+          "title": "One server. All the work.",
+          "body": "Every request arrives at the same server. It works well until demand grows faster than the machine can keep up. More requests now means more time waiting.",
+          "idea": "A server has a finite capacity. An overloaded system can feel slow long before it stops responding.",
+          "change": "All traffic goes directly to Server A.",
+          "phase": "Problem",
+          "id": "step-1",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "balancing",
+              "stage": 0
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "balancing",
+              "stage": 0
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "One front door",
+          "title": "Give traffic a place to land.",
+          "body": "Put a load balancer between your users and your servers. Clients use one address; the balancer decides which machine receives each request.",
+          "idea": "The front door stays the same even when the machines behind it change.",
+          "change": "A load balancer now sits in the request path.",
+          "phase": "Build",
+          "id": "step-2",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "balancing",
+              "stage": 1
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "balancing",
+              "stage": 1
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Share the load",
+          "title": "Take turns. Keep things moving.",
+          "body": "Add two servers and send requests to A, then B, then C. This is round robin: a simple way to spread work when machines and requests are roughly equal.",
+          "idea": "Three servers can share the traffic, but the busiest shared dependency may still limit the whole system.",
+          "change": "Traffic is distributed across three healthy servers.",
+          "phase": "Build",
+          "id": "step-3",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "balancing",
+              "stage": 2
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "balancing",
+              "stage": 2
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Handle failure",
+          "title": "A failed server is not the end.",
+          "body": "Server B stops responding. Health checks detect the failure and the load balancer sends new requests to A and C. Existing requests may still need a retry.",
+          "idea": "Failover protects availability, but the remaining machines need spare capacity to absorb the extra work.",
+          "change": "Server B is offline. Two servers share the load.",
+          "phase": "Failure",
+          "id": "step-4",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "balancing",
+              "stage": 3
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "balancing",
+              "stage": 3
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "The trade-off",
+          "title": "Capacity is only half the story.",
+          "body": "Bring Server B back into the pool. You now have more capacity and a way around individual failures. In production, the load balancer itself also needs redundancy.",
+          "idea": "Scale out, distribute work, detect failure, and leave headroom. Each part solves a different problem.",
+          "change": "All three servers are healthy again. Try increasing the traffic.",
+          "phase": "Recap",
+          "id": "step-5",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "balancing",
+              "stage": 4
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "balancing",
+              "stage": 4
+            }
+          },
+          "sources": []
+        }
+      ],
+      "outcome": "Why more servers need a traffic director"
+    },
+    {
+      "id": "caching",
+      "name": "Caching",
+      "category": "DATA & PERFORMANCE",
+      "icon": "▤",
+      "minutes": 5,
+      "summary": "Keep the answers you use most, closer to where you need them.",
+      "goals": [
+        "How repeated reads become wasted work",
+        "The difference between a cache miss and a hit",
+        "Why cached data needs an expiry policy"
+      ],
+      "steps": [
+        {
+          "short": "Repeated reads",
+          "title": "The same question, again.",
+          "body": "A popular product page keeps asking the database for the same information. Each read repeats work and adds latency, even though the answer rarely changes.",
+          "idea": "Repeated reads are a chance to reuse an answer instead of recomputing it.",
+          "change": "Every read travels to the database.",
+          "phase": "Problem",
+          "id": "step-1",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "caching",
+              "stage": 0
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "caching",
+              "stage": 0
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Cache miss",
+          "title": "Check a faster place first.",
+          "body": "Add a small in-memory cache. The first request finds no entry, so the app still reads the database. This empty lookup is a cache miss.",
+          "idea": "A cache miss does not remove database work. It adds a lookup before the original read.",
+          "change": "The app checks the empty cache, then reads the database.",
+          "phase": "Build",
+          "id": "step-2",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "caching",
+              "stage": 1
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "caching",
+              "stage": 1
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Store the answer",
+          "title": "Save a copy for next time.",
+          "body": "The database returns the product. The app writes a copy into the cache and sends the answer to the user. Later requests can reuse this copy.",
+          "idea": "This is cache-aside: the application is responsible for looking up and populating the cache.",
+          "change": "The answer is copied from the database into the cache.",
+          "phase": "Build",
+          "id": "step-3",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "caching",
+              "stage": 2
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "caching",
+              "stage": 2
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Cache hit",
+          "title": "Skip the expensive trip.",
+          "body": "The next request finds the product in memory. It returns without a database read. In this example, 90% of reads now hit the cache.",
+          "idea": "A higher hit rate means fewer database reads. It also makes cache failures a capacity concern.",
+          "change": "Most requests end at the cache. Database traffic falls.",
+          "phase": "Result",
+          "id": "step-4",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "caching",
+              "stage": 3
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "caching",
+              "stage": 3
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Stay fresh",
+          "title": "Fast answers still need to be right.",
+          "body": "The product price changes, but the old value is still cached. An expiry time bounds how long that stale copy survives; invalidation can remove it sooner.",
+          "idea": "Choose freshness deliberately. Stock counts and public biographies have very different tolerance for stale data.",
+          "change": "The expired entry is removed; the next read refreshes it.",
+          "phase": "Recap",
+          "id": "step-5",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "caching",
+              "stage": 4
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "caching",
+              "stage": 4
+            }
+          },
+          "sources": []
+        }
+      ],
+      "outcome": "How repeated reads become wasted work"
+    },
+    {
+      "id": "queues",
+      "name": "Message queues",
+      "category": "COMMUNICATION",
+      "icon": "≋",
+      "minutes": 5,
+      "summary": "Let work wait in line, instead of making your users wait.",
+      "goals": [
+        "How a queue decouples accepting and doing work",
+        "Why workers acknowledge completed jobs",
+        "When adding workers helps a backlog"
+      ],
+      "steps": [
+        {
+          "short": "A slow task",
+          "title": "Please wait… for an email?",
+          "body": "A signup request sends a welcome email before it returns. If the email service is slow, your user waits too—even though their account is already ready.",
+          "idea": "Not every part of a request needs to finish before the user receives a response.",
+          "change": "The app waits for the email worker.",
+          "phase": "Problem",
+          "id": "step-1",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "queues",
+              "stage": 0
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "queues",
+              "stage": 0
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Add a queue",
+          "title": "Accept now. Process soon.",
+          "body": "The app places an email job in a queue and responds after the job is durably accepted. A worker picks it up independently.",
+          "idea": "A queue separates the rate you accept work from the rate you finish it. It is a buffer, not infinite capacity.",
+          "change": "Jobs now wait safely between the app and the worker.",
+          "phase": "Build",
+          "id": "step-2",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "queues",
+              "stage": 1
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "queues",
+              "stage": 1
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Acknowledge",
+          "title": "Done means acknowledged.",
+          "body": "The worker sends the email and acknowledges the job. Without that acknowledgment, the queue can deliver it again after a timeout.",
+          "idea": "At-least-once delivery can create duplicates. Make the job safe to repeat using an idempotency key.",
+          "change": "Completed jobs are acknowledged and removed.",
+          "phase": "Build",
+          "id": "step-3",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "queues",
+              "stage": 2
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "queues",
+              "stage": 2
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Absorb a burst",
+          "title": "The line starts getting longer.",
+          "body": "A burst of signups arrives faster than one worker can send emails. Requests still get accepted, but the time until email delivery grows.",
+          "idea": "Queue depth and the age of the oldest job are useful signals. A low request latency can hide a growing backlog.",
+          "change": "Incoming work exceeds one worker’s processing rate.",
+          "phase": "Pressure",
+          "id": "step-4",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "queues",
+              "stage": 3
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "queues",
+              "stage": 3
+            }
+          },
+          "sources": []
+        },
+        {
+          "short": "Add workers",
+          "title": "More hands. A shorter wait.",
+          "body": "Two additional workers consume jobs from the same queue. If their combined capacity exceeds the arrival rate, the backlog can drain.",
+          "idea": "Scale consumers while respecting downstream limits. More workers will not help if the email provider is already rate-limiting you.",
+          "change": "Three workers share the work. Lower traffic to see spare capacity.",
+          "phase": "Recap",
+          "id": "step-5",
+          "visual": {
+            "type": "system",
+            "config": {
+              "kind": "queues",
+              "stage": 4
+            }
+          },
+          "experiment": {
+            "type": "system",
+            "title": "Try a little pressure",
+            "description": "Change the traffic. Watch the trade-off.",
+            "label": "Incoming traffic",
+            "unit": "req/s",
+            "min": 150,
+            "max": 1800,
+            "step": 150,
+            "default": 600,
+            "config": {
+              "kind": "queues",
+              "stage": 4
+            }
+          },
+          "sources": []
+        }
+      ],
+      "outcome": "How a queue decouples accepting and doing work"
+    }
+  ]
+}

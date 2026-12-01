@@ -8,7 +8,7 @@ Course → modules → lessons → steps. Each lesson specifies an observable ou
 
 Keep the player (routing, navigation, search, progress, themes, accessibility, responsive layout) separate from course content (text, examples, sources, visual states, experiments, assessments).
 
-The current Scale Lab app is a working demonstration with system-design content. It is not yet a fully configurable course engine: it currently assumes three lessons and five steps per lesson. Assessment support, interchangeable visual renderers, and schema-driven course configuration are proposed extensions, not implemented features.
+The player loads validated JSON courses with variable lesson and step counts. Scale Lab remains an example; a separate starter demonstrates generic flow/bar visuals and a linear experiment. Trusted components are registered separately from course data. Scored assessments and prerequisite gating are not implemented. See [course-authoring.md](course-authoring.md) for the contract.
 
 ## Seven-stage workflow
 

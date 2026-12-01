@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateCourse} from '../src/validate.js';
+import {parseRoute,storageKey,normalizeInput} from '../src/course.js';
+import {visualRenderers,evaluateExperiment} from '../src/components/index.js';
+const read=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)));
+const schema=read('../schema/course.schema.json'),starter=read('../courses/starter.json'),scale=read('../courses/scale-lab.json');
+const copy=()=>structuredClone(starter);
+test('both independently authored courses validate',()=>{assert.deepEqual(validateCourse(starter,schema),[]);assert.deepEqual(validateCourse(scale,schema),[]);});
+test('variable lengths clamp routes correctly including one and eight steps',()=>{assert.equal(parseRoute(starter,'#/one-step/99').index,0);assert.equal(parseRoute(starter,'#/sequence/99').index,2);const c=copy();c.lessons[0].steps=Array.from({length:8},(_,i)=>({...c.lessons[0].steps[0],id:`s-${i}`}));assert.deepEqual(validateCourse(c,schema),[]);assert.equal(parseRoute(c,'#/sequence/99').index,7);});
+test('empty courses, empty lessons and missing fields fail with paths',()=>{for(const modify of [c=>c.lessons=[],c=>c.lessons[0].steps=[],c=>delete c.title,c=>c.lessons[0].steps[0].typo=true]){const c=copy();modify(c);assert.ok(validateCourse(c,schema).length);}});
+test('duplicate identifiers and unknown component types fail',()=>{for(const modify of [c=>c.lessons[1].id=c.lessons[0].id,c=>c.lessons[0].steps[1].id=c.lessons[0].steps[0].id,c=>c.lessons[0].steps[0].visual.type='unknown']){const c=copy();modify(c);assert.ok(validateCourse(c,schema).length);}});
+test('invalid experiment bounds/defaults and bar mappings fail',()=>{for(const modify of [e=>e.max=e.min,e=>e.default=100,e=>e.step=0,e=>e.default=.5]){const c=copy();modify(c.lessons[0].steps[1].experiment);assert.ok(validateCourse(c,schema).length);}const c=copy();c.lessons[0].steps[1].visual.config.labels=[];assert.ok(validateCourse(c,schema).length);});
+test('system renderer rejects mismatched experiment configuration',()=>{const c=structuredClone(scale);c.lessons[0].steps[0].experiment.config.kind='queues';assert.ok(validateCourse(c,schema).length);});
+test('unsafe source protocols are rejected',()=>{const c=copy();c.lessons[0].steps[0].sources=[{title:'Bad',url:'javascript:alert(1)'}];assert.ok(validateCourse(c,schema).length);});
+test('generic components escape content and numeric model is deterministic',()=>{const output=visualRenderers.flow({config:{nodes:['<script>alert(1)</script>'],caption:'test'}});assert.ok(output.markup.includes('&lt;script&gt;'));assert.ok(!output.markup.includes('<script>'));const exp=starter.lessons[0].steps[1].experiment;assert.equal(evaluateExperiment(exp,4).items[0][1],'9 units');assert.equal(normalizeInput(exp,900),10);assert.equal(normalizeInput(exp,NaN),3);});
+test('progress namespaces isolate courses',()=>assert.notEqual(storageKey(starter,'done'),storageKey(scale,'done')));

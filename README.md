@@ -1,4 +1,4 @@
-# Scale Lab
+# Knowledge Factory / Scale Lab
 
 An original, standalone interactive system-design lesson player inspired by [Designed to Scale](https://designed-to-scale.vercel.app/).
 
@@ -23,7 +23,11 @@ Open http://127.0.0.1:4173. The server binds to loopback only. Alternatively, se
 
 ## Add to another project
 
-`src/lessons.js` contains lesson data, route validation, and pure metric models. `src/app.js` owns rendering and interaction; `src/style.css` owns layout and themes. The current HTML shell is in `index.html`. To add a lesson, supply five step records and a scene branch, then update the lesson count labels. The present demo deliberately has a five-step layout.
+Start with [AGENTS.md](AGENTS.md) and [the authoring guide](docs/course-authoring.md). Course data lives in `courses/*.json`, validated against `schema/course.schema.json` before rendering. Lesson and step counts are configurable; visual and experiment components are selected by type through trusted registries.
+
+Open `http://127.0.0.1:4173/?course=starter` to see a second course with three-step and one-step lessons, flow diagrams, bar charts, and a linear experiment. Add your own JSON course and open `/?course=<filename-without-json>`.
+
+Run `npm run validate` to validate all course files. No package install is required. Completion remains an acknowledgment, not a scored assessment.
 
 ## Evidence
 
@@ -38,7 +42,7 @@ npm test
 npm run check
 ```
 
-Five automated tests verify route bounds and fallbacks, loss/recovery of serving capacity, cache hit reduction, queue backlog and spare capacity, and lesson data completeness.
+Automated tests verify route bounds and fallbacks, loss/recovery of serving capacity, cache hit reduction, queue backlog and spare capacity, and lesson data completeness.
 
 Browser checks performed:
 - Load-balancing timeline updates the URL, explanation and healthy-server count.
@@ -55,3 +59,5 @@ Not a full accessibility audit or cross-browser test suite. Source diagrams and 
 See [Knowledge Factory](docs/knowledge-factory.md) for the topic-independent architecture and workflow, and [seven agent prompts](docs/agent-prompts.md) for authoring another course.
 
 Downloaded third-party files in `evidence/reference/` are excluded from Git. Evidence records retain public source URLs, excerpts and fingerprints; links to local captures work only in the original inspection workspace.
+
+Reusable-player verification: both JSON courses validate; 14 tests pass. Browser checks confirmed a configurable linear input produces 21 units at input 10, one-step completion survives reload, the original Scale Lab scene still renders, and mobile width fits at 390px.

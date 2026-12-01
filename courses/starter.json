@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "id": "starter",
+  "title": "Knowledge Factory",
+  "tagline": "A course can take many shapes.",
+  "audience": "Course authors",
+  "description": "Two sample lessons demonstrate interchangeable components and variable lengths.",
+  "lessons": [
+    {
+      "id": "sequence",
+      "name": "A three-step example",
+      "category": "AUTHORING EXAMPLES",
+      "icon": "\u224b",
+      "minutes": 3,
+      "summary": "A generic sequence and a configurable experiment.",
+      "outcome": "Identify how content selects a visual and an experiment.",
+      "goals": [
+        "Inspect a sequence",
+        "Change an input",
+        "Compare representations"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "short": "A sequence",
+          "title": "A sequence",
+          "body": "Replace this demonstration with a sourced explanation for your intended audience.",
+          "idea": "Choose a representation that helps the learner predict or explain a result.",
+          "change": "The representation changes with the selected step.",
+          "phase": "Example",
+          "visual": {
+            "type": "flow",
+            "config": {
+              "nodes": [
+                "Observe",
+                "Explain",
+                "Apply"
+              ],
+              "caption": "A sequence of three actions"
+            }
+          },
+          "experiment": {
+            "type": "none"
+          },
+          "sources": []
+        },
+        {
+          "id": "step-2",
+          "short": "Change an input",
+          "title": "Change an input",
+          "body": "Replace this demonstration with a sourced explanation for your intended audience.",
+          "idea": "Choose a representation that helps the learner predict or explain a result.",
+          "change": "The representation changes with the selected step.",
+          "phase": "Example",
+          "visual": {
+            "type": "bars",
+            "config": {
+              "labels": [
+                "Input",
+                "Reference"
+              ],
+              "values": [
+                3,
+                5
+              ],
+              "inputIndex": 0,
+              "caption": "The first bar follows the input; the metric shows 2 \u00d7 input + 1."
+            }
+          },
+          "experiment": {
+            "type": "linear",
+            "title": "Explore a simple rule",
+            "description": "This arithmetic example is a component demonstration, not a subject lesson.",
+            "label": "Input",
+            "unit": "units",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "default": 3,
+            "config": {
+              "factor": 2,
+              "offset": 1,
+              "outputLabel": "OUTPUT",
+              "outputUnit": "units",
+              "explanation": "Illustrative rule: output = 2 \u00d7 input + 1. This is a declared arithmetic relationship."
+            }
+          },
+          "sources": []
+        },
+        {
+          "id": "step-3",
+          "short": "Reflect",
+          "title": "Reflect",
+          "body": "Replace this demonstration with a sourced explanation for your intended audience.",
+          "idea": "Choose a representation that helps the learner predict or explain a result.",
+          "change": "The representation changes with the selected step.",
+          "phase": "Example",
+          "visual": {
+            "type": "flow",
+            "config": {
+              "nodes": [
+                "Predict",
+                "Test",
+                "Reflect"
+              ],
+              "caption": "Use evidence to explain what happened."
+            }
+          },
+          "experiment": {
+            "type": "none"
+          },
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "one-step",
+      "name": "A one-step example",
+      "category": "AUTHORING EXAMPLES",
+      "icon": "\u25a4",
+      "minutes": 1,
+      "summary": "Lessons do not need a fixed number of steps.",
+      "outcome": "Recognize that lesson length follows the learning outcome.",
+      "goals": [
+        "Complete a one-step lesson"
+      ],
+      "steps": [
+        {
+          "id": "step-1",
+          "short": "Compare",
+          "title": "Compare",
+          "body": "Replace this demonstration with a sourced explanation for your intended audience.",
+          "idea": "Choose a representation that helps the learner predict or explain a result.",
+          "change": "The representation changes with the selected step.",
+          "phase": "Example",
+          "visual": {
+            "type": "bars",
+            "config": {
+              "labels": [
+                "Option A",
+                "Option B"
+              ],
+              "values": [
+                4,
+                7
+              ],
+              "caption": "Illustrative quantities, not performance measurements."
+            }
+          },
+          "experiment": {
+            "type": "none"
+          },
+          "sources": []
+        }
+      ]
+    }
+  ]
+}
